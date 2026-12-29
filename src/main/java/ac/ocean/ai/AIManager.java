@@ -34,6 +34,21 @@ public class AIManager {
         return apiKey != null && !apiKey.trim().isEmpty() && !apiKey.equalsIgnoreCase("YOUR_AI_API_KEY_HERE");
     }
 
+    /** Tells operators with an older saved config which AI settings no longer apply. */
+    public void warnAboutRemovedSettings() {
+        if (!isConfigured()) {
+            return;
+        }
+        if (plugin.getConfig().contains("ai.agentrouter-mode") || plugin.getConfig().contains("ai.custom-user-agent")) {
+            plugin.getLogger().warning("config.yml: 'ai.agentrouter-mode' and 'ai.custom-user-agent' are no longer used and can be deleted. " +
+                    "AI requests now identify themselves as Ocean-Minecraft-Plugin.");
+        }
+        if (plugin.getConfig().getString("ai.endpoint", "").contains("agentrouter")) {
+            plugin.getLogger().warning("config.yml: 'ai.endpoint' points to AgentRouter, which may reject this plugin. " +
+                    "If AI requests fail with HTTP 401, set another provider in 'ai.endpoint', 'ai.api-key' and 'ai.model'.");
+        }
+    }
+
     public interface AICallback {
         void onSuccess(String response);
         void onError(String errorMessage);
