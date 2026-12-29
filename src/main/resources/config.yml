@@ -20,13 +20,12 @@ anticheat:
 
 # ═════════════════ AI Assistant Configuration ═════════════════
 # Fully configurable! Use any AI provider with an API key:
-# - AgentRouter (unified AI gateway / agentic router: https://agentrouter.org or https://agentrouter.to)
 # - OpenRouter (supports hundreds of models: Claude, GPT, DeepSeek, Llama, Qwen, etc.)
 # - OpenAI (ChatGPT, GPT-4o, GPT-4o-mini)
 # - xAI / Grok (grok-beta, grok-2)
 # - Groq (ultra fast: llama-3.3-70b, mixtral)
 # - Google Gemini (via OpenAI-compatible endpoint or OpenRouter)
-# - Anthropic Claude (via AgentRouter, OpenRouter, or proxy)
+# - Anthropic Claude (via OpenRouter)
 # - Ollama / LocalAI (run completely local/free on your server)
 ai:
   # Enable or disable AI assistant features (/ocean ai and /ocean ask)
@@ -36,7 +35,6 @@ ai:
   # Step 1: Put your AI API key here!
   # ─────────────────────────────────────────────────────────────
   # Examples:
-  # - AgentRouter: "aak_xxxxxxxx..."     (Get one at https://agentrouter.org or https://agentrouter.to)
   # - OpenRouter:  "sk-or-v1-xxxxxxxx..." (Get one at https://openrouter.ai/keys)
   # - OpenAI:      "sk-proj-xxxxxxxx..." (Get one at https://platform.openai.com/api-keys)
   # - Groq:        "gsk_xxxxxxxx..."     (Free/fast at https://console.groq.com/keys)
@@ -48,25 +46,18 @@ ai:
   # Step 2: Choose your chat completions endpoint URL
   # ─────────────────────────────────────────────────────────────
   # Popular endpoint presets:
-  # - AgentRouter: "https://agentrouter.org/v1/chat/completions" (or "https://api.agentrouter.to/v1/chat/completions")
   # - OpenRouter:  "https://openrouter.ai/api/v1/chat/completions"
   # - OpenAI:      "https://api.openai.com/v1/chat/completions"
   # - Groq:        "https://api.groq.com/openai/v1/chat/completions"
   # - xAI (Grok):  "https://api.x.ai/v1/chat/completions"
   # - Ollama:      "http://localhost:11434/v1/chat/completions"
   # - LocalAI:     "http://localhost:8080/v1/chat/completions"
-  endpoint: "https://agentrouter.org/v1/chat/completions"
+  endpoint: "https://openrouter.ai/api/v1/chat/completions"
 
   # ─────────────────────────────────────────────────────────────
   # Step 3: Choose your model ID
   # ─────────────────────────────────────────────────────────────
   # Popular model examples:
-  # • AgentRouter:
-  #   - "claude-3-5-sonnet-20241022"
-  #   - "claude-3-5-haiku-20241022"
-  #   - "gpt-4o-mini"
-  #   - "gpt-4o"
-  #   - "deepseek-chat"
   # • OpenRouter:
   #   - "openai/gpt-4o-mini"               (Fast, cheap, very smart)
   #   - "anthropic/claude-3.5-haiku"       (Fast, sharp reasoning)
@@ -82,7 +73,7 @@ ai:
   #   - "grok-beta"
   # • Local Ollama:
   #   - "llama3.2" or "mistral"
-  model: "claude-3-5-haiku-20241022"
+  model: "openai/gpt-4o-mini"
 
   # ─────────────────────────────────────────────────────────────
   # Step 4: Fine-tune behavior & prompts
@@ -105,16 +96,8 @@ ai:
   site-name: "Ocean Freeze AntiCheat"
 
   # ─────────────────────────────────────────────────────────────
-  # Step 5: Advanced & AgentRouter Client Spoofing (Fixes 401 Unauthorized Client)
+  # Step 5: Advanced
   # ─────────────────────────────────────────────────────────────
-  # AgentRouter protects its endpoints with an anti-bot WAF that blocks generic clients.
-  # When set to true (or when endpoint contains 'agentrouter'), the plugin automatically
-  # injects approved client fingerprint headers (Claude Code CLI / Stainless / x-app).
-  agentrouter-mode: true
-
-  # Custom User-Agent header (leave empty or default for automatic detection)
-  custom-user-agent: "claude-cli/0.2.29 (external, cli)"
-
   # Optional arbitrary custom headers to send with AI requests
   # custom-headers:
   #   x-custom-header: "value"
