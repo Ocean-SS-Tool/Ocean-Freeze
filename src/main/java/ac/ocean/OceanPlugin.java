@@ -73,6 +73,7 @@ public class OceanPlugin extends JavaPlugin {
         getServer().getPluginManager().registerEvents(new ConfigGUI(this), this);
 
         printStartupBanner();
+        aiManager.warnAboutRemovedSettings();
     }
 
     @Override

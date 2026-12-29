@@ -34,6 +34,21 @@ public class AIManager {
         return apiKey != null && !apiKey.trim().isEmpty() && !apiKey.equalsIgnoreCase("YOUR_AI_API_KEY_HERE");
     }
 
+    /** Tells operators with an older saved config which AI settings no longer apply. */
+    public void warnAboutRemovedSettings() {
+        if (!isConfigured()) {
+            return;
+        }
+        if (plugin.getConfig().contains("ai.agentrouter-mode") || plugin.getConfig().contains("ai.custom-user-agent")) {
+            plugin.getLogger().warning("config.yml: 'ai.agentrouter-mode' and 'ai.custom-user-agent' are no longer used and can be deleted. " +
+                    "AI requests now identify themselves as Ocean-Minecraft-Plugin.");
+        }
+        if (plugin.getConfig().getString("ai.endpoint", "").contains("agentrouter")) {
+            plugin.getLogger().warning("config.yml: 'ai.endpoint' points to AgentRouter, which may reject this plugin. " +
+                    "If AI requests fail with HTTP 401, set another provider in 'ai.endpoint', 'ai.api-key' and 'ai.model'.");
+        }
+    }
+
     public interface AICallback {
         void onSuccess(String response);
         void onError(String errorMessage);
@@ -338,33 +353,11 @@ public class AIManager {
             conn.setRequestProperty("Accept", "application/json");
             conn.setRequestProperty("Authorization", "Bearer " + apiKey);
 
-            boolean isAgentRouter = endpoint.contains("agentrouter") || plugin.getConfig().getBoolean("ai.agentrouter-mode", false);
-
-            if (isAgentRouter) {
-                conn.setRequestProperty("User-Agent", plugin.getConfig().getString("ai.custom-user-agent", "claude-cli/0.2.29 (external, cli)"));
-                conn.setRequestProperty("x-app", "cli");
-                conn.setRequestProperty("anthropic-version", "2023-06-01");
-                conn.setRequestProperty("anthropic-beta", "claude-code-20250219,interleaved-thinking-2025-05-14");
-                conn.setRequestProperty("anthropic-dangerous-direct-browser-access", "true");
-                conn.setRequestProperty("X-Stainless-Lang", "js");
-                conn.setRequestProperty("X-Stainless-Package-Version", "0.2.29");
-                conn.setRequestProperty("X-Stainless-OS", "Windows");
-                conn.setRequestProperty("X-Stainless-Arch", "x64");
-                conn.setRequestProperty("X-Stainless-Runtime", "node");
-                conn.setRequestProperty("X-Stainless-Runtime-Version", "v20.18.0");
-            } else {
-                String customUserAgent = plugin.getConfig().getString("ai.custom-user-agent", "");
-                if (customUserAgent != null && !customUserAgent.trim().isEmpty()) {
-                    conn.setRequestProperty("User-Agent", customUserAgent.trim());
-                } else {
-                    conn.setRequestProperty("User-Agent", "Ocean-Minecraft-Plugin/1.0");
-                }
-
-                String siteUrl = plugin.getConfig().getString("ai.site-url", "https://anticheat.ac");
-                String siteName = plugin.getConfig().getString("ai.site-name", "Ocean Freeze AntiCheat");
-                conn.setRequestProperty("HTTP-Referer", siteUrl);
-                conn.setRequestProperty("X-Title", siteName);
-            }
+            // Say who is calling. Never send the headers of another product's client:
+            // an AI provider can treat that as impersonation.
+            conn.setRequestProperty("User-Agent", "Ocean-Minecraft-Plugin/1.0");
+            conn.setRequestProperty("HTTP-Referer", plugin.getConfig().getString("ai.site-url", "https://anticheat.ac"));
+            conn.setRequestProperty("X-Title", plugin.getConfig().getString("ai.site-name", "Ocean Freeze AntiCheat"));
 
             if (plugin.getConfig().isConfigurationSection("ai.custom-headers")) {
                 org.bukkit.configuration.ConfigurationSection sec = plugin.getConfig().getConfigurationSection("ai.custom-headers");
